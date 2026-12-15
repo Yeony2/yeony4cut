@@ -136,6 +136,9 @@
   .drawer { position:fixed; top:0; left:0; bottom:0; width:360px; background:var(--panel); border-right:1px solid var(--line); z-index:60;
     padding:22px; overflow-y:auto; transform:translateX(-100%); transition:transform .25s; -webkit-user-select:text; user-select:text; }
   .drawer.open { transform:none; box-shadow:20px 0 60px rgba(0,0,0,.5); }
+  .drawer-x { position:sticky; top:-8px; float:right; margin:-8px -8px 0 0; width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.08); color:#fff; font-size:20px; line-height:1; cursor:pointer; z-index:2; }
+  #drawerBg { position:fixed; inset:0; z-index:55; background:rgba(0,0,0,.45); display:none; }
+  #drawerBg.show { display:block; }
   .drawer h2 { margin:0 0 16px; font-size:20px; }
   .grp { margin-bottom:16px; }
   .grp > label, .grp > .lbl { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
@@ -419,7 +422,9 @@
 
 <!-- 운영자 패널 -->
 <button class="gear" id="gear" title="운영자 설정">⚙</button>
+<div id="drawerBg"></div>
 <div class="drawer" id="drawer">
+  <button class="drawer-x" id="drawerX" aria-label="닫기">✕</button>
   <h2>운영자 설정</h2>
   <div class="grp"><label for="camSel">카메라</label><select id="camSel"></select></div>
   <div class="grp"><label for="shootMode">촬영 방식</label>
@@ -467,7 +472,7 @@ const FILTERS = {
 const CANVAS_FILTER_OK = (() => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 4; const c = cv.getContext('2d', { willReadFrequently:true }); c.filter = 'grayscale(1)'; c.fillStyle = '#ff0000'; c.fillRect(0, 0, 4, 4); const p = c.getImageData(1, 1, 1, 1).data; return Math.abs(p[0] - p[1]) < 10; } catch (e) { return false; } })(); // 실제로 그려서 확인
 const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 const USE_PIXEL_FILTER = IS_IOS || !CANVAS_FILTER_OK; // 아이폰·아이패드는 항상 직접 보정
-const APP_VER = '2026-12-15 v12';
+const APP_VER = '2026-12-15 v13';
 function pixelFilter(ctx, x, y, w, h, kind) {
   const m = ctx.getTransform();
   const px = Math.round(m.a * x + m.e), py = Math.round(m.d * y + m.f);
@@ -559,7 +564,10 @@ async function startCamera(deviceId) {
 $('camSel').onchange = e => startCamera(e.target.value);
 
 /* ---------- 운영자 패널 ---------- */
-$('gear').onclick = () => $('drawer').classList.toggle('open');
+function setDrawer(open) { $('drawer').classList.toggle('open', open); $('drawerBg').classList.toggle('show', open); }
+$('gear').onclick = () => setDrawer(!$('drawer').classList.contains('open'));
+$('drawerX').onclick = () => setDrawer(false);
+$('drawerBg').onclick = () => setDrawer(false);
 $('mirror').onchange = e => video.classList.toggle('nomirror', !e.target.checked);
 $('logoFile').onchange = e => {
   const f = e.target.files[0]; if (!f) { state.logo = null; return; }
@@ -984,7 +992,7 @@ function compose() {
 
 /* ---------- 키보드 ---------- */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('drawer').classList.remove('open'); return; }
+  if (e.key === 'Escape') { setDrawer(false); return; }
   if ($('drawer').classList.contains('open') || e.target.tagName === 'INPUT') return;
   if (e.code !== 'Space' && e.code !== 'Enter') return;
   e.preventDefault();
