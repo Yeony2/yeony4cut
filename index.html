@@ -9,7 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#0f241c; --panel:#132c23; --line:rgba(233,220,190,.16); --text:#f6f0e4; --muted:#a8b5ab; --accent:#c8323c; --accent2:#e04a54; --gold:#d4af6a; --script:"Great Vibes",cursive; --serif:"Gowun Batang","Nanum Myeongjo",serif; }
-  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  button, .screen { touch-action:manipulation; }
+  .screen { height:100dvh; }
   html,body { margin:0; height:100%; overflow:hidden; color:var(--text);
     background:radial-gradient(120% 90% at 50% 0%, #1b3a2e 0%, var(--bg) 60%, #0a1a14 100%);
     font-family:"Noto Sans KR","Pretendard","Malgun Gothic",sans-serif; }
@@ -140,6 +142,49 @@
   .hint { font-size:12px; color:var(--muted); line-height:1.6; }
   .camerr { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#7a1f2b; padding:12px 20px; border-radius:10px; z-index:40; display:none; font-size:15px; }
 
+  /* 휴대폰·세로 화면 */
+  @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    .logo { font-size:19vw; white-space:nowrap; }
+    .logo-sub { font-size:11px; letter-spacing:3px; }
+    .orn::before, .orn::after { width:70px; }
+    .tap { font-size:17px; padding:13px 28px; margin-top:40px; }
+    #s-frame, #s-select { flex-direction:column; justify-content:flex-start; align-items:center; padding:60px 18px 28px; gap:18px; overflow-y:auto; }
+    .preview-wrap { height:auto; width:min(64vw, 40vh); }
+    .opts, .pick-side { width:100%; max-width:560px; flex:none; gap:18px; }
+    .title { font-size:21px; }
+    .btn { white-space:nowrap; }
+    #s-select .preview-wrap { width:min(48vw, 32vh); }
+    .sub { font-size:14px; }
+    .opt-lbl { font-size:14px; margin-bottom:8px; }
+    .cards { gap:8px; }
+    .cards button { font-size:14px; padding:12px 4px; }
+    .swatches { gap:8px; }
+    .swatches button { width:38px; height:38px; }
+    .chips { gap:8px; }
+    .chips button { padding:9px 14px; font-size:14px; }
+    .btn { padding:16px 22px; font-size:17px; }
+    .btn.sm { padding:11px 16px; font-size:14px; }
+    .timer { top:16px; right:16px; font-size:14px; }
+    .timer b { font-size:18px; }
+    .grid8 { gap:8px; }
+    .grid8 .ph { border-width:3px; }
+    .grid8 .ph b { width:26px; height:26px; font-size:14px; top:4px; left:4px; }
+    .topbar { padding:14px 16px; }
+    .shotno { font-size:20px; }
+    .pose { font-size:18px; }
+    .dots i { width:9px; height:9px; }
+    .count { width:180px; height:180px; }
+    .count .num { font-size:100px; }
+    .ready { font-size:40px; }
+    .strip-thumbs canvas { width:52px; }
+    .printer { width:min(300px, 72vw); }
+    .paper-clip { height:52vh; }
+    .print-msg { font-size:22px; text-align:center; padding:0 16px; }
+    .drawer { width:88vw; }
+    #moonset { transform:translate(-360px, 40px); }
+    #s-frame .row, #s-select .row { position:sticky; bottom:-28px; margin:0 -18px -28px; padding:14px 18px 22px; background:linear-gradient(rgba(6,14,30,0), rgba(6,14,30,.96) 35%); }
+  }
+
   #printArea { display:none; }
   @media print {
     @page { size: 4in 6in; margin: 0; }
@@ -184,7 +229,7 @@
   </defs>
   <rect width="1600" height="900" fill="url(#sky)"/>
   <g id="stars" fill="#fff"></g>
-  <g transform="translate(-110 0)">
+  <g id="moonset" transform="translate(-110 0)">
   <circle cx="1270" cy="190" r="230" fill="url(#glow)"/>
   <circle cx="1270" cy="190" r="125" fill="#f6efd9"/>
   <circle cx="1235" cy="160" r="16" fill="#e8dfc4"/><circle cx="1300" cy="230" r="11" fill="#e8dfc4"/><circle cx="1310" cy="150" r="7" fill="#e8dfc4"/>
@@ -266,7 +311,7 @@
   <div class="opts">
     <div>
       <p class="title">프레임을 골라주세요</p>
-      <p class="sub">왼쪽 화면에 지금 모습이 그대로 보여요</p>
+      <p class="sub">미리보기에 지금 모습이 그대로 보여요</p>
     </div>
     <div>
       <div class="opt-lbl">레이아웃</div>
@@ -442,7 +487,7 @@ async function startCamera(deviceId) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: Object.assign({ width:{ideal:1920}, height:{ideal:1080} }, deviceId ? { deviceId:{exact:deviceId} } : {}),
+      video: Object.assign({ width:{ideal:1920}, height:{ideal:1080} }, deviceId ? { deviceId:{exact:deviceId} } : { facingMode:'user' }),
       audio:false
     });
     video.srcObject = stream; $('attractVid').srcObject = stream;
