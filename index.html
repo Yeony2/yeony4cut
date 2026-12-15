@@ -148,26 +148,29 @@
     .logo-sub { font-size:11px; letter-spacing:3px; }
     .orn::before, .orn::after { width:70px; }
     .tap { font-size:17px; padding:13px 28px; margin-top:40px; }
-    #s-frame, #s-select, #s-deco { flex-direction:column; justify-content:flex-start; align-items:center; padding:60px 18px 28px; gap:18px; overflow-y:auto; }
-    .preview-wrap { height:auto; width:min(64vw, 40vh); }
-    .opts, .pick-side { width:100%; max-width:560px; flex:none; gap:18px; }
-    .title { font-size:21px; }
+    #s-frame, #s-select, #s-deco { flex-direction:column; justify-content:center; align-items:center; padding:12px 16px 14px; gap:12px; overflow:hidden; }
+    .preview-wrap { width:auto; height:max(150px, calc(100dvh - 300px)); max-height:66dvh; }
+    .opts, .pick-side { width:100%; max-width:560px; flex:none; gap:12px; }
+    .title { font-size:18px; }
     .btn { white-space:nowrap; }
-    #s-select .preview-wrap { width:min(48vw, 32vh); }
-    #s-deco .preview-wrap { width:min(58vw, 42vh); }
-    .sub { font-size:14px; }
-    .opt-lbl { font-size:14px; margin-bottom:8px; }
+    #s-select .preview-wrap { width:auto; height:max(130px, calc(100dvh - 382px)); }
+    #s-deco .preview-wrap { width:auto; height:max(170px, calc(100dvh - 292px)); max-height:74dvh; }
+    .sub { font-size:13px; margin-top:4px; }
+    .opt-lbl { font-size:13px; margin-bottom:6px; }
     .cards { gap:8px; }
-    .cards button { font-size:14px; padding:12px 4px; }
+    .cards button { font-size:14px; padding:10px 4px; gap:6px; }
     .swatches { gap:7px; flex-wrap:nowrap; }
     .swatches button { width:34px; height:34px; flex:none; }
     .chips { gap:8px; }
     .chips button { padding:9px 14px; font-size:14px; }
-    .btn { padding:16px 22px; font-size:17px; }
+    .btn { padding:14px 22px; font-size:17px; }
     .btn.sm { padding:11px 16px; font-size:14px; }
-    .timer { top:16px; right:16px; font-size:14px; }
+    .timer { top:12px; right:12px; width:40px; height:40px; border-radius:50%; background:rgba(6,14,30,.75); border:1px solid rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; z-index:5; }
+    .timer:empty { display:none; }
+    .timer .tl { display:none; }
     .timer b { font-size:18px; }
-    .grid8 { gap:8px; }
+    .grid8 { gap:6px; }
+    .grid8 .ph canvas { aspect-ratio:1/1; object-fit:cover; }
     .grid8 .ph { border-width:3px; }
     .grid8 .ph b { width:26px; height:26px; font-size:14px; top:4px; left:4px; }
     .topbar { padding:14px 16px; }
@@ -183,7 +186,7 @@
     .print-msg { font-size:22px; text-align:center; padding:0 16px; }
     .drawer { width:88vw; }
     #moonset { transform:translate(-34px, -17px) scale(.72); }
-    #s-frame .row, #s-select .row, #s-deco .row { position:sticky; bottom:-28px; margin:0 -18px -28px; padding:14px 18px 22px; background:linear-gradient(rgba(6,14,30,0), rgba(6,14,30,.96) 35%); }
+    #s-frame .row, #s-select .row, #s-deco .row { position:static; margin:0; padding:0; background:none; }
   }
 
   #printArea { display:none; }
@@ -371,7 +374,6 @@
   <div class="opts">
     <div>
       <p class="title">프레임 색과 필터를 골라주세요</p>
-      <p class="sub">고르는 대로 미리보기에 바로 보여요</p>
     </div>
     <div>
       <div class="opt-lbl">프레임 색</div>
@@ -472,7 +474,7 @@ function show(id) {
 }
 function countdownTimer(el, sec, onEnd) {
   let left = sec;
-  const tick = () => { $(el).innerHTML = `남은 시간 <b>${left}</b>초`; if (left-- <= 0) { clearInterval(timerId); timerId = null; onEnd(); } };
+  const tick = () => { $(el).innerHTML = `<span class="tl">남은 시간 </span><b>${left}</b><span class="tl">초</span>`; if (left-- <= 0) { clearInterval(timerId); timerId = null; onEnd(); } };
   tick(); timerId = setInterval(tick, 1000);
 }
 
