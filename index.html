@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여니네컷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f241c; --panel:#132c23; --line:rgba(233,220,190,.16); --text:#f6f0e4; --muted:#a8b5ab; --accent:#c8323c; --accent2:#e04a54; --gold:#d4af6a; --script:"Great Vibes",cursive; --serif:"Gowun Batang","Nanum Myeongjo",serif; }
+  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  html,body { margin:0; height:100%; overflow:hidden; color:var(--text);
+    background:radial-gradient(120% 90% at 50% 0%, #1b3a2e 0%, var(--bg) 60%, #0a1a14 100%);
+    font-family:"Noto Sans KR","Pretendard","Malgun Gothic",sans-serif; }
+  button { font-family:inherit; }
+  .screen { position:fixed; inset:0; display:none; }
+  .screen.active { display:flex; }
+  .btn { border:0; border-radius:999px; padding:20px 48px; font-size:22px; font-weight:700; letter-spacing:.5px; cursor:pointer;
+    background:var(--accent); color:#fff; box-shadow:0 10px 30px rgba(200,50,60,.3); transition:transform .12s, background .2s; }
+  .btn:hover { background:var(--accent2); }
+  .btn:active { transform:scale(.97); }
+  .btn:disabled { opacity:.35; box-shadow:none; cursor:default; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .btn.ghost:hover { border-color:var(--accent); }
+  .btn.sm { padding:13px 24px; font-size:16px; }
+  .title { font-family:var(--serif); font-size:40px; font-weight:700; margin:0; letter-spacing:-.5px; }
+  .sub { color:var(--muted); font-size:18px; margin:6px 0 0; }
+  .timer { position:absolute; top:22px; right:28px; font-size:18px; color:var(--muted); }
+  .timer b { color:var(--accent2); font-size:24px; }
+
+  /* 1. 시작 화면 */
+  #s-attract { align-items:center; justify-content:center; flex-direction:column; cursor:pointer; }
+  #attractVid { display:none; }
+  .veil { position:absolute; inset:0; background:radial-gradient(42% 46% at 50% 50%, rgba(6,14,30,.62), rgba(6,14,30,0)); }
+  .baubles { position:absolute; top:0; left:0; width:100%; height:auto; max-height:34vh; }
+  /* 크리스마스 밤 풍경 배경 (모든 화면 뒤) */
+  #scene { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #s-frame, #s-select, #s-print { background:rgba(6,14,30,.62); }
+  .sleigh { animation:fly 7s ease-in-out infinite; transform-origin:center; }
+  @keyframes fly { 50% { transform:translate(-14px,-12px) rotate(-1.5deg); } }
+  .twinkle { animation:tw 2.4s ease-in-out infinite; }
+  .twinkle.b { animation-delay:1.2s; }
+  @keyframes tw { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion: reduce) { .sleigh, .twinkle, .tap { animation:none; } }
+  .year { position:relative; font-family:var(--script); font-size:clamp(34px,4.6vw,64px); text-align:center; padding:0 20px; color:var(--gold); line-height:1; text-shadow:0 2px 14px rgba(6,14,30,.9), 0 0 2px rgba(6,14,30,.8); }
+  .orn { position:relative; display:flex; align-items:center; gap:18px; color:var(--gold); margin:14px 0 22px; }
+  .orn::before, .orn::after { content:""; width:120px; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); }
+  .orn::after { transform:scaleX(-1); }
+  .logo { position:relative; font-family:var(--serif); font-size:132px; font-weight:700; letter-spacing:-2px; line-height:1; color:var(--text);
+    text-shadow:0 6px 40px rgba(0,0,0,.35); }
+  .logo-sub { position:relative; font-size:16px; letter-spacing:6px; color:var(--muted); margin-top:4px; }
+  .tap { position:relative; margin-top:64px; padding:16px 40px; border:1px solid rgba(212,175,106,.6); border-radius:999px;
+    font-size:22px; font-weight:500; letter-spacing:1px; background:rgba(6,14,30,.72); animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.45; } }
+
+  /* 2. 프레임 선택 */
+  #s-frame { padding:40px 56px; gap:56px; align-items:center; justify-content:center; }
+  .preview-wrap { height:86vh; aspect-ratio:2/3; background:#000; border-radius:10px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.6); flex-shrink:0; }
+  .preview-wrap canvas { width:100%; height:100%; display:block; }
+  .opts { width:min(520px,45vw); display:flex; flex-direction:column; gap:26px; }
+  .opt-lbl { font-size:16px; color:var(--muted); margin-bottom:10px; font-weight:600; }
+  .cards { display:flex; gap:12px; }
+  .cards button { flex:1; padding:16px 8px; border-radius:16px; border:2px solid var(--line); background:rgba(255,255,255,.04); color:var(--text);
+    font-size:17px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .cards button.on { border-color:var(--accent); background:rgba(200,50,60,.2); }
+  .ico { display:grid; gap:3px; }
+  .ico i { background:#fff; opacity:.85; border-radius:2px; display:block; }
+  .swatches { display:flex; gap:12px; flex-wrap:wrap; }
+  .swatches button { width:52px; height:52px; border-radius:50%; border:3px solid rgba(255,255,255,.18); cursor:pointer; }
+  .swatches button.on { border-color:#fff; box-shadow:0 0 0 3px var(--accent); }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; }
+  .chips button { padding:12px 22px; border-radius:999px; border:2px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); font-size:17px; font-weight:600; cursor:pointer; }
+  .chips button.on { border-color:var(--accent); background:rgba(200,50,60,.2); }
+
+  /* 3. 촬영 */
+  #s-shoot { align-items:center; justify-content:center; }
+  #video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform:scaleX(-1); }
+  #video.nomirror { transform:none; }
+  .topbar { position:absolute; top:0; left:0; right:0; padding:22px 30px; display:flex; justify-content:space-between; align-items:center;
+    background:linear-gradient(rgba(0,0,0,.6),transparent); z-index:2; }
+  .shotno { font-family:var(--serif); font-size:28px; font-weight:700; }
+  .shotno span { color:var(--accent2); }
+  .pose { font-size:30px; font-weight:700; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .dots { display:flex; gap:8px; }
+  .dots i { width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.3); }
+  .dots i.done { background:var(--accent); }
+  .count { position:absolute; z-index:3; width:260px; height:260px; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .count svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  .count .num { font-family:var(--serif); font-size:150px; font-weight:700; color:#fff; text-shadow:0 4px 30px rgba(0,0,0,.6); }
+  .count.pop .num { animation:pop .5s ease-out; }
+  @keyframes pop { from { transform:scale(1.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:5; transition:opacity .45s ease-out; }
+  .flash.on { opacity:1; transition:none; }
+  .freeze { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:4; display:none; background:#000; }
+  .freeze.show { display:block; animation:shrink .9s ease-in .35s forwards; }
+  @keyframes shrink { to { transform:translate(38vw,36vh) scale(.12); opacity:.2; } }
+  .ready { position:absolute; z-index:3; font-family:var(--serif); font-size:64px; font-weight:700; text-shadow:0 4px 30px rgba(0,0,0,.6); display:none; }
+  .ready.show { display:block; animation:pop .6s ease-out; }
+  .strip-thumbs { position:absolute; right:20px; bottom:20px; z-index:2; display:flex; gap:6px; }
+  .strip-thumbs canvas { width:80px; border:2px solid #fff; border-radius:4px; }
+
+  /* 4. 사진 고르기 */
+  #s-select { padding:40px 56px; gap:56px; align-items:center; justify-content:center; }
+  .pick-side { flex:1; max-width:900px; display:flex; flex-direction:column; gap:22px; }
+  .grid8 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .grid8 .ph { position:relative; border-radius:10px; overflow:hidden; cursor:pointer; border:4px solid transparent; transition:transform .1s; }
+  .grid8 .ph:active { transform:scale(.97); }
+  .grid8 .ph canvas { width:100%; display:block; }
+  .grid8 .ph.on { border-color:var(--accent); }
+  .grid8 .ph b { position:absolute; top:8px; left:8px; width:36px; height:36px; border-radius:50%; background:var(--accent);
+    display:none; align-items:center; justify-content:center; font-size:20px; color:#fff; }
+  .grid8 .ph.on b { display:flex; }
+  .row { display:flex; gap:14px; align-items:center; }
+
+  /* 5. 인쇄 */
+  #s-print { flex-direction:column; align-items:center; justify-content:center; gap:26px; }
+  .printer { position:relative; width:min(420px,32vh*1.4); }
+  .slot { height:26px; background:rgba(255,255,255,.08); border-radius:13px; box-shadow:inset 0 6px 10px rgba(0,0,0,.7); position:relative; z-index:2; }
+  .paper-clip { overflow:hidden; margin:-13px 20px 0; height:62vh; }
+  .paper-clip img { width:100%; display:block; transform:translateY(-100%); box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .paper-clip img.out { animation:printout 6s cubic-bezier(.4,.1,.3,1) forwards; }
+  @keyframes printout { 0% { transform:translateY(-100%); } 15% { transform:translateY(-88%); } 100% { transform:translateY(0); } }
+  .print-msg { font-family:var(--serif); font-size:32px; font-weight:700; }
+  .print-actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  #s-print video { display:none; }
+
+  /* 운영자 패널 */
+  .gear { position:fixed; top:14px; left:14px; z-index:50; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.06);
+    color:rgba(255,255,255,.35); font-size:20px; cursor:pointer; }
+  .drawer { position:fixed; top:0; left:0; bottom:0; width:360px; background:var(--panel); border-right:1px solid var(--line); z-index:60;
+    padding:22px; overflow-y:auto; transform:translateX(-100%); transition:transform .25s; -webkit-user-select:text; user-select:text; }
+  .drawer.open { transform:none; box-shadow:20px 0 60px rgba(0,0,0,.5); }
+  .drawer h2 { margin:0 0 16px; font-size:20px; }
+  .grp { margin-bottom:16px; }
+  .grp > label, .grp > .lbl { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .drawer select, .drawer input[type=text], .drawer input[type=number] { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:#0f241c; color:var(--text); font-size:14px; }
+  .chk { display:flex; align-items:center; gap:8px; font-size:14px; margin:6px 0; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.6; }
+  .camerr { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#7a1f2b; padding:12px 20px; border-radius:10px; z-index:40; display:none; font-size:15px; }
+
+  #printArea { display:none; }
+  @media print {
+    @page { size: 4in 6in; margin: 0; }
+    html, body { background:#fff; height:auto; overflow:visible; }
+    .screen, .gear, .drawer, .camerr { display:none !important; }
+    #printArea { display:block; }
+    #printArea img { display:block; width:4in; height:6in; page-break-after:always; break-after:page; }
+    #printArea img:last-child { page-break-after:auto; break-after:auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 배경: 크리스마스 밤 풍경 -->
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060f22"/><stop offset=".55" stop-color="#11284a"/><stop offset="1" stop-color="#21466b"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop offset=".45" stop-color="#fff6d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+    <g id="tree">
+      <rect x="-9" y="-14" width="18" height="18" fill="#3b2a1e"/>
+      <path d="M0 -170 L42 -110 L24 -110 L62 -55 L36 -55 L76 -10 L-76 -10 L-36 -55 L-62 -55 L-24 -110 L-42 -110 Z" fill="#1f4d36"/>
+      <path d="M0 -170 L20 -141 L8 -136 L0 -144 L-8 -136 L-20 -141Z M-24 -110 L24 -110 L30 -102 L14 -98 L0 -104 L-14 -98 L-30 -102Z M-36 -55 L36 -55 L44 -47 L20 -44 L0 -50 L-20 -44 L-44 -47Z" fill="#eef3f7" opacity=".9"/>
+    </g>
+    <g id="bigtree">
+      <use href="#tree"/>
+      <path d="M0 -196 l6 14 15 1 -12 9 4 15 -13 -8 -13 8 4 -15 -12 -9 15 -1z" fill="#ffd36b"/>
+      <g class="twinkle"><circle cx="-18" cy="-122" r="4" fill="#ff5a5a"/><circle cx="-38" cy="-70" r="4" fill="#ffd36b"/><circle cx="32" cy="-44" r="4" fill="#ff5a5a"/><circle cx="-54" cy="-22" r="4" fill="#ffd36b"/><circle cx="10" cy="-84" r="4" fill="#7fd3ff"/></g>
+      <g class="twinkle b"><circle cx="16" cy="-98" r="4" fill="#ffd36b"/><circle cx="-8" cy="-40" r="4" fill="#7fd3ff"/><circle cx="48" cy="-20" r="4" fill="#ffd36b"/><circle cx="-22" cy="-62" r="4" fill="#ff5a5a"/><circle cx="24" cy="-70" r="4" fill="#ff5a5a"/></g>
+    </g>
+    <g id="deer" fill="#0b1630">
+      <ellipse cx="30" cy="28" rx="22" ry="9"/>
+      <path d="M46 24 L56 6 L62 8 L54 28 Z"/>
+      <ellipse cx="62" cy="6" rx="8" ry="4.5"/>
+      <path d="M9 25 l-7 -5 l2 7z"/>
+      <g stroke="#0b1630" fill="none" stroke-linecap="round">
+        <path d="M58 3 L54 -9 M55 -3 L49 -6 M63 2 L65 -10 M64 -4 L70 -8" stroke-width="2.2"/>
+        <path d="M44 33 L57 40 M40 35 L48 47 M16 33 L3 38 M19 35 L9 47" stroke-width="3.6"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g id="stars" fill="#fff"></g>
+  <g transform="translate(-110 0)">
+  <circle cx="1270" cy="190" r="230" fill="url(#glow)"/>
+  <circle cx="1270" cy="190" r="125" fill="#f6efd9"/>
+  <circle cx="1235" cy="160" r="16" fill="#e8dfc4"/><circle cx="1300" cy="230" r="11" fill="#e8dfc4"/><circle cx="1310" cy="150" r="7" fill="#e8dfc4"/>
+  <!-- 산타 썰매와 사슴 -->
+  <g class="sleigh">
+    <path d="M1206 177 L1259 175 M1259 175 L1334 165 M1334 165 L1409 153" stroke="#0b1630" stroke-width="1.6"/>
+    <g transform="translate(1118 168)" fill="#0b1630">
+      <path d="M6 30 L74 30 L88 6 L76 6 L68 18 L16 18 L10 8 L2 8 Z"/>
+      <path d="M0 44 Q4 52 16 52 L84 52 Q94 52 97 42 M20 30 L18 52 M66 30 L68 52" stroke="#0b1630" stroke-width="3" fill="none"/>
+      <path d="M28 18 Q30 4 38 6 Q48 4 50 18 Z"/>
+      <circle cx="38" cy="0" r="7"/>
+      <path d="M32 -3 L26 -18 L45 -4 Z"/><circle cx="25" cy="-19" r="3"/>
+      <circle cx="60" cy="8" r="11"/>
+    </g>
+    <use href="#deer" x="1206" y="148"/>
+    <use href="#deer" x="1281" y="138"/>
+    <use href="#deer" x="1356" y="126"/>
+    <circle cx="1426" cy="132" r="3.4" fill="#ff4d5a"/>
+  </g>
+  </g>
+  <!-- 언덕과 마을 -->
+  <path d="M0 640 Q300 560 600 620 T1200 600 T1600 610 V900 H0Z" fill="#c9d6e2"/>
+  <g fill="#173a2e">
+    <use href="#tree" transform="translate(80 628) scale(.45)"/><use href="#tree" transform="translate(140 610) scale(.38)"/>
+    <use href="#tree" transform="translate(700 626) scale(.42)"/><use href="#tree" transform="translate(760 632) scale(.34)"/>
+    <use href="#tree" transform="translate(1530 620) scale(.44)"/><use href="#tree" transform="translate(940 612) scale(.36)"/>
+  </g>
+  <g transform="translate(520 760)">
+    <rect x="-62" y="-80" width="124" height="80" fill="#7a3b2e"/>
+    <path d="M-78 -78 L0 -140 L78 -78 Z" fill="#eef3f7"/>
+    <rect x="30" y="-140" width="16" height="34" fill="#5a2a22"/><rect x="27" y="-146" width="22" height="8" fill="#eef3f7"/>
+    <rect x="-42" y="-62" width="26" height="26" fill="#ffd36b"/><rect x="16" y="-62" width="26" height="26" fill="#ffd36b"/>
+  </g>
+  <g transform="translate(1060 752) scale(.8)">
+    <rect x="-62" y="-80" width="124" height="80" fill="#2f4a6b"/>
+    <path d="M-78 -78 L0 -140 L78 -78 Z" fill="#eef3f7"/>
+    <rect x="-13" y="-48" width="26" height="48" fill="#ffd36b"/>
+    <rect x="-46" y="-62" width="22" height="22" fill="#ffd36b"/><rect x="24" y="-62" width="22" height="22" fill="#ffd36b"/>
+  </g>
+  <path d="M0 760 Q400 680 800 740 T1600 720 V900 H0Z" fill="#eef3f7"/>
+  <use href="#bigtree" transform="translate(150 830) scale(1.5)"/>
+  <use href="#bigtree" transform="translate(340 850) scale(1.05)"/>
+  <use href="#bigtree" transform="translate(1290 855) scale(1)"/>
+  <use href="#bigtree" transform="translate(1470 830) scale(1.6)"/>
+  <!-- 눈사람 -->
+  <g transform="translate(1130 868)">
+    <circle cx="0" cy="-34" r="34" fill="#f8fafc"/><circle cx="0" cy="-88" r="24" fill="#f8fafc"/><circle cx="0" cy="-126" r="17" fill="#f8fafc"/>
+    <rect x="-22" y="-112" width="44" height="9" rx="4" fill="#c8323c"/><rect x="8" y="-112" width="9" height="28" rx="3" fill="#c8323c"/>
+    <rect x="-15" y="-146" width="30" height="5" fill="#151515"/><rect x="-10" y="-168" width="20" height="23" fill="#151515"/>
+    <circle cx="-6" cy="-130" r="2.4" fill="#151515"/><circle cx="6" cy="-130" r="2.4" fill="#151515"/>
+    <path d="M0 -125 L16 -121 L0 -119 Z" fill="#f08a24"/>
+    <circle cx="0" cy="-90" r="2.6" fill="#151515"/><circle cx="0" cy="-78" r="2.6" fill="#151515"/>
+  </g>
+</svg>
+<canvas id="snow"></canvas>
+
+<!-- 1. 시작 -->
+<section class="screen active" id="s-attract">
+  <video id="attractVid" autoplay playsinline muted></video>
+  <div class="veil"></div>
+  <svg class="baubles" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+    <g stroke="#d4af6a" stroke-width="1.5"><line x1="120" y1="0" x2="120" y2="150"/><line x1="230" y1="0" x2="230" y2="80"/><line x1="340" y1="0" x2="340" y2="110"/><line x1="440" y1="0" x2="440" y2="60"/></g>
+    <g><circle cx="120" cy="178" r="28" fill="#c8323c"/><circle cx="230" cy="100" r="20" fill="#d4af6a"/><circle cx="340" cy="134" r="24" fill="#2f6b3a"/><circle cx="440" cy="88" r="26" fill="#c8323c"/></g>
+    <g fill="#d4af6a"><rect x="112" y="146" width="16" height="8" rx="2"/><rect x="224" y="76" width="12" height="7" rx="2"/><rect x="333" y="106" width="14" height="8" rx="2"/><rect x="432" y="56" width="16" height="9" rx="2"/></g>
+    <g fill="#fff" opacity=".35"><circle cx="110" cy="168" r="7"/><circle cx="224" cy="93" r="5"/><circle cx="332" cy="126" r="6"/><circle cx="431" cy="80" r="7"/></g>
+  </svg>
+
+  <div class="year">Merry Christmas &amp; Happy New Year</div>
+  <div class="orn">✦</div>
+  <div class="logo">여니네컷</div>
+  <div class="logo-sub">HOLIDAY PHOTO BOOTH · 2026 — 2027</div>
+  <div class="tap">화면을 터치해 시작하세요</div>
+</section>
+
+<!-- 2. 프레임 고르기 -->
+<section class="screen" id="s-frame">
+  <div class="timer" id="t-frame"></div>
+  <div class="preview-wrap"><canvas id="framePrev" width="400" height="600"></canvas></div>
+  <div class="opts">
+    <div>
+      <p class="title">프레임을 골라주세요</p>
+      <p class="sub">왼쪽 화면에 지금 모습이 그대로 보여요</p>
+    </div>
+    <div>
+      <div class="opt-lbl">레이아웃</div>
+      <div class="cards" id="layoutCards">
+        <button data-v="strip" class="on"><span class="ico" style="grid-template-rows:repeat(4,10px)"><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i></span>4컷 스트립</button>
+        <button data-v="grid"><span class="ico" style="grid-template-columns:repeat(2,18px)"><i style="height:20px"></i><i style="height:20px"></i><i style="height:20px"></i><i style="height:20px"></i></span>2×2 4컷</button>
+        <button data-v="single"><span class="ico"><i style="width:34px;height:42px"></i></span>1컷</button>
+      </div>
+    </div>
+    <div>
+      <div class="opt-lbl">프레임 색</div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div>
+      <div class="opt-lbl">필터</div>
+      <div class="chips" id="filterChips">
+        <button data-v="none" class="on">원본</button>
+        <button data-v="bright">화사하게</button>
+        <button data-v="warm">따뜻하게</button>
+        <button data-v="bw">흑백</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost sm" id="frameBack">처음으로</button>
+      <button class="btn" id="goShoot" style="flex:1">촬영 시작</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 촬영 -->
+<section class="screen" id="s-shoot">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="topbar">
+    <div class="shotno" id="shotno"></div>
+    <div class="pose" id="pose"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="ready" id="ready">준비하세요!</div>
+  <div class="count" id="count">
+    <svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="120" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="12"/>
+      <circle id="ring" cx="130" cy="130" r="120" fill="none" stroke="#d4af6a" stroke-width="12" stroke-linecap="round" stroke-dasharray="754" stroke-dashoffset="0"/></svg>
+    <div class="num" id="countNum"></div>
+  </div>
+  <canvas class="freeze" id="freeze"></canvas>
+  <div class="flash" id="flash"></div>
+  <div class="strip-thumbs" id="thumbs"></div>
+</section>
+
+<!-- 4. 사진 고르기 -->
+<section class="screen" id="s-select">
+  <div class="timer" id="t-select"></div>
+  <div class="preview-wrap"><canvas id="selPrev" width="400" height="600"></canvas></div>
+  <div class="pick-side">
+    <div>
+      <p class="title" id="selTitle">마음에 드는 사진 4장을 골라주세요</p>
+      <p class="sub">누른 순서대로 들어가요 · 다시 누르면 빠져요</p>
+    </div>
+    <div class="grid8" id="grid8"></div>
+    <div class="row">
+      <button class="btn ghost sm" id="selReset">다시 고르기</button>
+      <button class="btn" id="selDone" style="flex:1" disabled>이 사진으로 출력하기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 인쇄 -->
+<section class="screen" id="s-print">
+  <div class="timer" id="t-print"></div>
+  <div class="print-msg" id="printMsg">사진이 나오고 있어요…</div>
+  <div class="printer">
+    <div class="slot"></div>
+    <div class="paper-clip"><img id="paperImg" alt=""></div>
+  </div>
+  <div class="print-actions">
+    <button class="btn ghost sm" id="saveBtn">사진 저장</button>
+    <button class="btn ghost sm" id="saveSessBtn" disabled>촬영 영상 저장</button>
+    <button class="btn ghost sm" id="saveVidBtn" disabled>4컷 영상 만드는 중…</button>
+    <button class="btn ghost sm" id="reprintBtn">다시 인쇄</button>
+    <button class="btn sm" id="homeBtn">처음으로</button>
+  </div>
+  <video id="resultVid" loop muted playsinline></video>
+</section>
+
+<!-- 운영자 패널 -->
+<button class="gear" id="gear" title="운영자 설정">⚙</button>
+<div class="drawer" id="drawer">
+  <h2>운영자 설정</h2>
+  <div class="grp"><label for="camSel">카메라</label><select id="camSel"></select></div>
+  <div class="grp"><label for="shootMode">촬영 방식</label>
+    <select id="shootMode">
+      <option value="pick" selected>8컷 찍고 4컷 고르기 (실제 부스 방식)</option>
+      <option value="direct">4컷만 찍고 바로 출력</option>
+    </select></div>
+  <div class="grp"><label for="countSel">컷당 카운트다운</label>
+    <select id="countSel"><option value="3">3초</option><option value="5">5초</option><option value="8" selected>8초</option><option value="10">10초</option></select></div>
+  <div class="grp"><label for="caption">프레임 하단 문구</label><input type="text" id="caption" value="여니네컷" maxlength="30"></div>
+  <div class="grp"><label for="logoFile">로고 이미지 (선택, PNG 권장)</label><input type="file" id="logoFile" accept="image/*" style="font-size:12px;color:var(--muted)"></div>
+  <div class="grp">
+    <label class="chk"><input type="checkbox" id="showDate" checked> 날짜 표시</label>
+    <label class="chk"><input type="checkbox" id="mirror" checked> 좌우 반전 (거울 모드)</label>
+    <label class="chk"><input type="checkbox" id="sound" checked> 효과음 (삐 소리·셔터음)</label>
+    <label class="chk"><input type="checkbox" id="autoPrint" checked> 자동 인쇄</label>
+  </div>
+  <div class="grp"><label for="copies">인쇄 매수</label><input type="number" id="copies" value="1" min="1" max="10"></div>
+  <div class="grp"><label for="idleSec">고르기 화면 제한시간 (초)</label><input type="number" id="idleSec" value="60" min="15" max="300"></div>
+  <div class="grp">
+    <button class="btn ghost sm" id="fsBtn" style="width:100%">⛶ 전체화면</button>
+    <p class="hint">Esc = 패널 닫기 · 스페이스 = 다음 단계<br>
+    인쇄: 용지 4×6인치(10×15cm), 여백 없음, 배율 100%<br>
+    인쇄 창 없이 바로 출력: Chrome을 --kiosk-printing 옵션으로 실행</p>
+  </div>
+</div>
+<div class="camerr" id="camerr"></div>
+<div id="printArea"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const video = $('video');
+const state = {
+  layout:'strip', filter:'none', color:'#8e1b26', logo:null,
+  shots:[], clips:[], sel:[], finalURL:null, videoURL:null, videoExt:'mp4', sessURL:null, sessExt:'mp4', sessPromise:null, busy:false
+};
+const COLORS = ['#8e1b26','#1f3d2f','#ffffff','#f6f0e4','#c9a45c','#151515','#1d2a44','#c9ccd1'];
+const FILTERS = {
+  none:'none', bw:'grayscale(1) contrast(1.1)',
+  warm:'sepia(.25) saturate(1.2) brightness(1.05)',
+  bright:'brightness(1.12) contrast(1.05) saturate(1.1)'
+};
+const POSES = ['메리 크리스마스! 활짝','브이 포즈','손하트','머리 위로 루돌프 뿔','선물 받은 표정','윙크','서로 마주보기','해피 뉴 이어! 자유 포즈'];
+const W = 1200, H = 1800; // 4x6인치 @300dpi
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const need = () => state.layout === 'single' ? 1 : 4;
+const total = () => $('shootMode').value === 'pick' ? (need() === 1 ? 4 : 8) : need();
+
+/* ---------- 화면 전환 / 타이머 ---------- */
+let timerId = null;
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  clearInterval(timerId); timerId = null;
+  document.querySelectorAll('.timer').forEach(t => t.textContent = '');
+}
+function countdownTimer(el, sec, onEnd) {
+  let left = sec;
+  const tick = () => { $(el).innerHTML = `남은 시간 <b>${left}</b>초`; if (left-- <= 0) { clearInterval(timerId); timerId = null; onEnd(); } };
+  tick(); timerId = setInterval(tick, 1000);
+}
+
+/* ---------- 효과음 ---------- */
+let ac = null;
+function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function beep(freq = 880, dur = .12, vol = .25) {
+  if (!$('sound').checked) return;
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+}
+function shutter() {
+  if (!$('sound').checked) return;
+  const a = audio();
+  [0, .07].forEach(off => {
+    const len = a.sampleRate * .06, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = buf; f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = .6;
+    s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + off);
+  });
+}
+
+/* ---------- 카메라 ---------- */
+let stream = null;
+async function startCamera(deviceId) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: Object.assign({ width:{ideal:1920}, height:{ideal:1080} }, deviceId ? { deviceId:{exact:deviceId} } : {}),
+      audio:false
+    });
+    video.srcObject = stream; $('attractVid').srcObject = stream;
+    $('camerr').style.display = 'none';
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const cur = stream.getVideoTracks()[0]?.getSettings().deviceId;
+    $('camSel').innerHTML = devs.map((d,i) => `<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${d.label || '카메라 '+(i+1)}</option>`).join('');
+  } catch (e) {
+    $('camerr').style.display = 'block';
+    $('camerr').textContent = '카메라를 열 수 없습니다 (' + e.name + '). Chrome/Edge에서 카메라 권한을 허용한 뒤 새로고침해 주세요.';
+  }
+}
+$('camSel').onchange = e => startCamera(e.target.value);
+
+/* ---------- 운영자 패널 ---------- */
+$('gear').onclick = () => $('drawer').classList.toggle('open');
+$('mirror').onchange = e => video.classList.toggle('nomirror', !e.target.checked);
+$('logoFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) { state.logo = null; return; }
+  const img = new Image(); img.onload = () => state.logo = img; img.src = URL.createObjectURL(f);
+};
+$('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+/* ---------- 1. 시작 화면 ---------- */
+$('s-attract').onclick = () => { audio(); beep(660, .1); goFrame(); };
+
+/* ---------- 2. 프레임 고르기 ---------- */
+function pickOne(containerId, key, after) {
+  $(containerId).querySelectorAll('button').forEach(b => b.onclick = () => {
+    $(containerId).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    state[key] = b.dataset.v; beep(990, .05, .12); after && after();
+  });
+}
+pickOne('layoutCards', 'layout');
+pickOne('filterChips', 'filter');
+$('swatches').innerHTML = COLORS.map(c => `<button style="background:${c}" data-v="${c}" class="${c==='#8e1b26'?'on':''}"></button>`).join('');
+pickOne('swatches', 'color');
+
+let prevLoop = null;
+function goFrame() {
+  show('s-frame');
+  const ctx = $('framePrev').getContext('2d'), sc = 400 / W;
+  const draw = () => {
+    ctx.save(); ctx.scale(sc, sc);
+    renderLayout(ctx, Array(need()).fill(video), true);
+    ctx.restore();
+    prevLoop = requestAnimationFrame(draw);
+  };
+  cancelAnimationFrame(prevLoop); draw();
+  countdownTimer('t-frame', 90, goHome);
+}
+$('frameBack').onclick = goHome;
+$('goShoot').onclick = () => { if (!stream) { $('camerr').style.display = 'block'; return; } cancelAnimationFrame(prevLoop); runSession(); };
+
+/* ---------- 3. 촬영 ---------- */
+function grabFrame() {
+  const c = document.createElement('canvas');
+  c.width = video.videoWidth; c.height = video.videoHeight;
+  const x = c.getContext('2d');
+  x.filter = FILTERS[state.filter];
+  if ($('mirror').checked) { x.translate(c.width, 0); x.scale(-1, 1); }
+  x.drawImage(video, 0, 0);
+  return c;
+}
+function setRing(frac) { $('ring').style.strokeDashoffset = 754 * (1 - frac); }
+
+async function runSession() {
+  if (state.busy) return;
+  state.busy = true; state.shots = []; state.clips = []; state.sel = [];
+  show('s-shoot');
+  video.style.filter = FILTERS[state.filter];
+  const n = total(), cd = Number($('countSel').value);
+  const rec = 'MediaRecorder' in window;
+  const sess = rec ? startSessionRec() : null; // 처음부터 끝까지 전체 녹화
+  $('thumbs').innerHTML = '';
+  $('dots').innerHTML = Array.from({length:n}, () => '<i></i>').join('');
+  $('count').style.display = 'none';
+
+  $('ready').classList.add('show'); beep(520, .2);
+  await sleep(1600); $('ready').classList.remove('show');
+
+  for (let i = 0; i < n; i++) {
+    $('shotno').innerHTML = `<span>${i+1}</span> / ${n}`;
+    $('pose').textContent = POSES[i % POSES.length];
+    $('count').style.display = 'flex';
+    let clip = null;
+    for (let s = cd; s > 0; s--) {
+      if (rec && !clip && s <= 3) clip = startClip(); // 촬영 직전 3초만 녹화
+      $('countNum').textContent = s;
+      $('count').classList.remove('pop'); void $('count').offsetWidth; $('count').classList.add('pop');
+      beep(s <= 3 ? 880 : 660, s <= 3 ? .15 : .08, s <= 3 ? .3 : .15);
+      const t0 = performance.now();
+      while (performance.now() - t0 < 1000) { setRing((s - (performance.now()-t0)/1000) / cd); await sleep(30); }
+    }
+    if (rec && !clip) clip = startClip();
+    $('count').style.display = 'none';
+    const f = grabFrame(); state.shots.push(f);
+    shutter();
+    $('flash').classList.add('on'); await sleep(70); $('flash').classList.remove('on');
+    const idx = i; clip && clip.stopAfter(300).then(b => state.clips[idx] = b);
+    // 찍힌 사진 잠깐 보여주기
+    const fz = $('freeze'); fz.width = f.width; fz.height = f.height; fz.getContext('2d').drawImage(f, 0, 0);
+    fz.classList.remove('show'); void fz.offsetWidth; fz.classList.add('show');
+    $('dots').children[i].classList.add('done');
+    await sleep(1300);
+    fz.classList.remove('show');
+    const t = document.createElement('canvas'); t.width = 160; t.height = 160 * f.height / f.width;
+    t.getContext('2d').drawImage(f, 0, 0, t.width, t.height); $('thumbs').appendChild(t);
+    if (i < n - 1) await sleep(500);
+  }
+  if (sess) state.sessPromise = sleep(800).then(sess.stop);
+  state.busy = false;
+  if (n > need()) goSelect(); else { state.sel = [...Array(need()).keys()]; goPrint(); }
+}
+
+/* ---------- 4. 사진 고르기 ---------- */
+function goSelect() {
+  show('s-select');
+  const k = need();
+  $('selTitle').textContent = `마음에 드는 사진 ${k}장을 골라주세요`;
+  $('grid8').style.gridTemplateColumns = `repeat(${state.shots.length > 4 ? 4 : state.shots.length},1fr)`;
+  $('grid8').innerHTML = '';
+  state.shots.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'ph';
+    const c = document.createElement('canvas'); c.width = 400; c.height = 400 * s.height / s.width;
+    c.getContext('2d').drawImage(s, 0, 0, c.width, c.height);
+    d.append(c, Object.assign(document.createElement('b')));
+    d.onclick = () => {
+      const p = state.sel.indexOf(i);
+      if (p >= 0) state.sel.splice(p, 1); else if (state.sel.length < k) state.sel.push(i); else return;
+      beep(990, .05, .12); refreshSelect();
+    };
+    $('grid8').appendChild(d);
+  });
+  refreshSelect();
+  countdownTimer('t-select', Number($('idleSec').value) || 60, () => {
+    // 시간 초과: 남은 칸은 앞에서부터 자동 채움
+    for (let i = 0; state.sel.length < k && i < state.shots.length; i++) if (!state.sel.includes(i)) state.sel.push(i);
+    goPrint();
+  });
+}
+function refreshSelect() {
+  [...$('grid8').children].forEach((d, i) => {
+    const p = state.sel.indexOf(i);
+    d.classList.toggle('on', p >= 0); d.querySelector('b').textContent = p >= 0 ? p + 1 : '';
+  });
+  $('selDone').disabled = state.sel.length !== need();
+  const ctx = $('selPrev').getContext('2d'), sc = 400 / W;
+  ctx.save(); ctx.scale(sc, sc);
+  renderLayout(ctx, Array.from({length:need()}, (_, j) => state.shots[state.sel[j]] || null), false);
+  ctx.restore();
+}
+$('selReset').onclick = () => { state.sel = []; refreshSelect(); };
+$('selDone').onclick = goPrint;
+
+/* ---------- 5. 인쇄 ---------- */
+async function goPrint() {
+  show('s-print');
+  state.finalURL = compose();
+  $('printMsg').textContent = '사진이 나오고 있어요…';
+  const img = $('paperImg'); img.classList.remove('out'); img.src = state.finalURL;
+  await img.decode().catch(()=>{});
+  void img.offsetWidth; img.classList.add('out');
+  $('saveVidBtn').disabled = true; $('saveVidBtn').textContent = '4컷 영상 만드는 중…';
+  $('saveSessBtn').disabled = true; $('saveSessBtn').textContent = '촬영 영상 준비 중…';
+  if (state.sessPromise) state.sessPromise.then(b => {
+    state.sessURL = URL.createObjectURL(b);
+    state.sessExt = b.type.includes('mp4') ? 'mp4' : 'webm';
+    $('saveSessBtn').disabled = false; $('saveSessBtn').textContent = `촬영 영상 저장 (${state.sessExt.toUpperCase()})`;
+  }).catch(e => { console.error(e); $('saveSessBtn').textContent = '촬영 영상 실패'; });
+  if ($('autoPrint').checked) { await sleep(1200); doPrint(); }
+  setTimeout(() => $('printMsg').textContent = '사진을 가져가세요. Merry Christmas & Happy New Year!', 6000);
+  if (state.clips.length) {
+    try { await makeVideo(); } catch (e) { console.error(e); $('saveVidBtn').textContent = '영상 생성 실패'; }
+  }
+  countdownTimer('t-print', 40, goHome);
+}
+function doPrint() {
+  const n = Math.max(1, Math.min(10, Number($('copies').value) || 1));
+  $('printArea').innerHTML = Array.from({length:n}, () => `<img src="${state.finalURL}">`).join('');
+  Promise.all([...$('printArea').querySelectorAll('img')].map(i => i.decode().catch(()=>{}))).then(() => window.print());
+}
+function stamp() { const d = new Date(), p = v => String(v).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+$('saveBtn').onclick = () => download(state.finalURL, `yeony4cut_${stamp()}.png`);
+$('saveVidBtn').onclick = () => state.videoURL && download(state.videoURL, `yeony4cut_live_${stamp()}.${state.videoExt}`);
+$('saveSessBtn').onclick = () => state.sessURL && download(state.sessURL, `yeony4cut_making_${stamp()}.${state.sessExt}`);
+$('reprintBtn').onclick = doPrint;
+$('homeBtn').onclick = goHome;
+
+function goHome() {
+  cancelAnimationFrame(prevLoop);
+  if (state.videoURL) { URL.revokeObjectURL(state.videoURL); state.videoURL = null; }
+  if (state.sessURL) { URL.revokeObjectURL(state.sessURL); state.sessURL = null; }
+  state.sessPromise = null;
+  state.shots = []; state.clips = []; state.sel = [];
+  video.style.filter = '';
+  show('s-attract');
+}
+
+/* ---------- 영상 ---------- */
+// 촬영 전체 녹화: 화면과 같게 거울 반전·필터를 적용해 캔버스로 녹화
+function startSessionRec() {
+  const c = document.createElement('canvas');
+  c.width = video.videoWidth || 1280; c.height = video.videoHeight || 720;
+  const x = c.getContext('2d');
+  let on = true;
+  const draw = () => {
+    if (!on) return;
+    x.save(); x.filter = FILTERS[state.filter];
+    if ($('mirror').checked) { x.translate(c.width, 0); x.scale(-1, 1); }
+    x.drawImage(video, 0, 0, c.width, c.height); x.restore();
+    requestAnimationFrame(draw);
+  };
+  draw();
+  const mime = pickMime(['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']);
+  const mr = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 5_000_000 });
+  const chunks = [];
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => mr.onstop = () => r(new Blob(chunks, { type: mr.mimeType })));
+  mr.start(1000);
+  return { stop: () => { on = false; mr.stop(); return done; } };
+}
+function pickMime(list) { return list.find(m => MediaRecorder.isTypeSupported(m)) || ''; }
+function startClip() {
+  const mime = pickMime(['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']);
+  const mr = new MediaRecorder(stream, mime ? { mimeType:mime } : undefined);
+  const chunks = [];
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => mr.onstop = () => r(new Blob(chunks, { type: mr.mimeType })));
+  mr.start(250);
+  return { stopAfter: ms => sleep(ms).then(() => { mr.stop(); return done; }) };
+}
+async function makeVideo() {
+  const btn = $('saveVidBtn');
+  for (let t = 0; t < 40 && state.sel.some(i => !state.clips[i]); t++) await sleep(100);
+  const blobs = state.sel.map(i => state.clips[i]).filter(Boolean);
+  if (blobs.length !== state.sel.length) throw new Error('clips missing');
+  const vids = await Promise.all(blobs.map(b => new Promise((res, rej) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(b);
+    v.onloadeddata = () => res(v); v.onerror = () => rej(new Error('clip load'));
+  })));
+  const VW = 720, VH = 1080, sc = VW / W;
+  const c = document.createElement('canvas'); c.width = VW; c.height = VH;
+  const ctx = c.getContext('2d');
+  const outMime = pickMime(['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']);
+  const out = new MediaRecorder(c.captureStream(30), { mimeType: outMime, videoBitsPerSecond: 6_000_000 });
+  const chunks = [];
+  out.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const finished = new Promise(r => out.onstop = r);
+  const draw = () => { ctx.save(); ctx.scale(sc, sc); renderLayout(ctx, vids, true); ctx.restore(); };
+  draw(); out.start(250);
+  await Promise.all(vids.map(v => v.play()));
+  const t0 = performance.now();
+  await new Promise(res => {
+    const loop = () => { draw(); if (vids.every(v => v.ended) || performance.now() - t0 > 6000) return res(); requestAnimationFrame(loop); };
+    loop();
+  });
+  const still = new Image(); still.src = state.finalURL; await still.decode();
+  ctx.drawImage(still, 0, 0, VW, VH); await sleep(800);
+  out.stop(); await finished;
+  vids.forEach(v => URL.revokeObjectURL(v.src));
+  state.videoURL = URL.createObjectURL(new Blob(chunks, { type: out.mimeType }));
+  state.videoExt = out.mimeType.includes('mp4') ? 'mp4' : 'webm';
+  $('resultVid').src = state.videoURL;
+  btn.disabled = false; btn.textContent = `4컷 영상 저장 (${state.videoExt.toUpperCase()})`;
+}
+
+/* ---------- 합성 ---------- */
+// live=true: 원본 영상 소스 → 필터·거울 반전 적용 (사진은 촬영 시 이미 적용됨)
+function drawCover(ctx, src, x, y, w, h, live) {
+  const iw = src && (src.videoWidth || src.width), ih = src && (src.videoHeight || src.height);
+  if (!iw || !ih) {
+    ctx.fillStyle = 'rgba(128,128,128,.25)'; ctx.fillRect(x, y, w, h); return;
+  }
+  const sr = iw / ih, dr = w / h;
+  let sw, sh, sx, sy;
+  if (sr > dr) { sh = ih; sw = sh*dr; sx = (iw-sw)/2; sy = 0; }
+  else { sw = iw; sh = sw/dr; sx = 0; sy = (ih-sh)/2; }
+  ctx.save();
+  if (live) {
+    ctx.filter = FILTERS[state.filter];
+    if ($('mirror').checked) { ctx.translate(x*2 + w, 0); ctx.scale(-1, 1); }
+  }
+  ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+function textColorFor(hex) {
+  const n = parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
+  return (r*299+g*587+b*114)/1000 > 150 ? '#111' : '#fff';
+}
+function dateStr() { const d = new Date(), p = v => String(v).padStart(2,'0'); return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())}`; }
+function drawFooter(ctx, x, y, w, h) {
+  const tc = textColorFor(state.color), cap = $('caption').value.trim(), showDate = $('showDate').checked;
+  let cy = y + h/2;
+  if (state.logo) {
+    const lh = Math.min(h*0.45, 140), lw = lh * state.logo.width / state.logo.height;
+    const fw = Math.min(lw, w*0.8), fh = fw * state.logo.height / state.logo.width;
+    ctx.drawImage(state.logo, x + (w-fw)/2, y + h*0.08, fw, fh);
+    cy = y + h*0.08 + fh + (h - h*0.08 - fh)/2;
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fs = Math.round(Math.min(w/11, h/3.2));
+  const col = state.color.toLowerCase();
+  const gold = col === '#c9a45c' ? tc : '#d4af6a';
+  if (!state.logo) drawHolly(ctx, x + w/2, cy - fs*1.2, fs*0.5, col);
+  ctx.fillStyle = tc;
+  if (cap) {
+    ctx.font = `700 ${Math.round(fs*0.85)}px "Gowun Batang","Nanum Myeongjo",serif`;
+    ctx.fillText(cap, x + w/2, cy - fs*0.3, w*0.9);
+  }
+  ctx.fillStyle = gold;
+  ctx.font = `${Math.round(fs*0.62)}px "Great Vibes",cursive`;
+  ctx.fillText('Merry Christmas & Happy New Year', x + w/2, cy + fs*0.48, w*0.92);
+  if (showDate) {
+    ctx.fillStyle = tc;
+    ctx.font = `500 ${Math.round(fs*0.32)}px "Noto Sans KR","Malgun Gothic",sans-serif`;
+    ctx.globalAlpha = .7; ctx.fillText(dateStr(), x + w/2, cy + fs*1.1); ctx.globalAlpha = 1;
+  }
+}
+// 호랑가시 장식: 잎 2장 + 열매 3개
+function drawHolly(ctx, cx, cy, s, col) {
+  const leaf = col === '#1f3d2f' ? '#6fa877' : '#2f6b3a';
+  const berry = col === '#8e1b26' ? '#e8505a' : '#c8323c';
+  ctx.save(); ctx.fillStyle = leaf;
+  [-1, 1].forEach(d => {
+    ctx.save(); ctx.translate(cx + d*s*0.55, cy); ctx.rotate(d * -0.35);
+    ctx.beginPath(); ctx.ellipse(0, 0, s*0.62, s*0.24, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+  ctx.fillStyle = berry;
+  [[-0.17, -0.12], [0.17, -0.12], [0, 0.14]].forEach(([bx, by]) => {
+    ctx.beginPath(); ctx.arc(cx + bx*s, cy + by*s, s*0.17, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.restore();
+}
+// 프레임에 흩날리는 눈 (고정 시드라 미리보기에서도 깜빡이지 않음)
+function sprinkleSnow(ctx, x, y, w, h) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const light = textColorFor(state.color) === '#fff';
+  ctx.save(); ctx.fillStyle = light ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.9)';
+  if (!light) ctx.fillStyle = 'rgba(160,170,180,.35)';
+  for (let i = 0; i < Math.round(w*h/9000); i++) {
+    ctx.beginPath(); ctx.arc(x + rnd()*w, y + rnd()*h, 1.5 + rnd()*3.5, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawStrip(ctx, srcs, live, x, y, w, h) {
+  ctx.fillStyle = state.color; ctx.fillRect(x, y, w, h); sprinkleSnow(ctx, x, y, w, h);
+  const m = 36, gap = 22, footer = 260, cw = w - m*2, ch = (h - m - footer - gap*3) / 4;
+  srcs.forEach((s,i) => drawCover(ctx, s, x+m, y+m + i*(ch+gap), cw, ch, live));
+  drawFooter(ctx, x, y + h - footer, w, footer);
+}
+function renderLayout(ctx, srcs, live) {
+  if (state.layout === 'strip') {
+    drawStrip(ctx, srcs, live, 0, 0, W/2, H);
+    drawStrip(ctx, srcs, live, W/2, 0, W/2, H);
+    ctx.save(); ctx.strokeStyle = 'rgba(128,128,128,.5)'; ctx.setLineDash([10,10]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke(); ctx.restore();
+  } else if (state.layout === 'grid') {
+    ctx.fillStyle = state.color; ctx.fillRect(0,0,W,H); sprinkleSnow(ctx, 0, 0, W, H);
+    const m = 50, gap = 30, footer = 300, cw = (W - m*2 - gap)/2, ch = (H - m - footer - gap)/2;
+    srcs.forEach((s,i) => drawCover(ctx, s, m + (i%2)*(cw+gap), m + Math.floor(i/2)*(ch+gap), cw, ch, live));
+    drawFooter(ctx, 0, H - footer, W, footer);
+  } else {
+    ctx.fillStyle = state.color; ctx.fillRect(0,0,W,H); sprinkleSnow(ctx, 0, 0, W, H);
+    const m = 60, footer = 320;
+    drawCover(ctx, srcs[0], m, m, W - m*2, H - m - footer, live);
+    drawFooter(ctx, 0, H - footer, W, footer);
+  }
+}
+function compose() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  renderLayout(c.getContext('2d'), state.sel.map(i => state.shots[i]), false);
+  return c.toDataURL('image/png');
+}
+
+/* ---------- 키보드 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('drawer').classList.remove('open'); return; }
+  if ($('drawer').classList.contains('open') || e.target.tagName === 'INPUT') return;
+  if (e.code !== 'Space' && e.code !== 'Enter') return;
+  e.preventDefault();
+  const cur = document.querySelector('.screen.active').id;
+  if (cur === 's-attract') $('s-attract').click();
+  else if (cur === 's-frame') $('goShoot').click();
+  else if (cur === 's-select' && !$('selDone').disabled) goPrint();
+  else if (cur === 's-print') goHome();
+});
+
+/* ---------- 눈 내리는 효과 (시작 화면) ---------- */
+{
+  const cv = $('snow'), cx = cv.getContext('2d');
+  let flakes = [];
+  const fit = () => {
+    cv.width = innerWidth; cv.height = innerHeight;
+    flakes = Array.from({length: Math.round(innerWidth / 14)}, () => ({
+      x: Math.random()*cv.width, y: Math.random()*cv.height,
+      r: Math.random()*2.2 + .6, s: Math.random()*.6 + .25, d: Math.random()*Math.PI*2
+    }));
+  };
+  fit(); addEventListener('resize', fit);
+  // 배경 별
+  $('stars').innerHTML = Array.from({length:90}, (_, i) =>
+    `<circle cx="${(Math.random()*1600).toFixed(0)}" cy="${(Math.random()*520).toFixed(0)}" r="${(Math.random()*1.4+.5).toFixed(1)}" ${i%4===0?`class="twinkle${i%8===0?' b':''}"`:''} opacity="${(Math.random()*.5+.5).toFixed(2)}"/>`).join('');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = () => {
+    {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      cx.fillStyle = 'rgba(246,240,228,.75)';
+      for (const f of flakes) {
+        if (!still) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; }
+        if (f.y > cv.height + 5) { f.y = -5; f.x = Math.random()*cv.width; }
+        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, Math.PI*2); cx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+// 프레임 글꼴이 로드된 뒤 합성되도록 미리 불러오기
+document.fonts && Promise.all([document.fonts.load('700 40px "Gowun Batang"'), document.fonts.load('40px "Great Vibes"')]).catch(()=>{});
+
+startCamera();
+</script>
+</body>
+</html>
