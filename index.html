@@ -193,7 +193,7 @@
   @media print {
     @page { size: 4in 6in; margin: 0; }
     html, body { background:#fff; height:auto; overflow:visible; }
-    .screen, .gear, .drawer, .camerr { display:none !important; }
+    body > *:not(#printArea) { display:none !important; }
     #printArea { display:block; }
     #printArea img { display:block; width:4in; height:6in; page-break-after:always; break-after:page; }
     #printArea img:last-child { page-break-after:auto; break-after:auto; }
@@ -406,7 +406,7 @@
   <div class="print-actions">
     <button class="btn sm" id="saveAllBtn">사진·영상 모두 저장</button>
     <button class="btn ghost sm" id="saveBtn">사진 저장</button>
-    <button class="btn ghost sm" id="saveSessBtn" disabled>촬영 영상 저장</button>
+    <button class="btn ghost sm" id="saveSessBtn" disabled style="display:none">촬영 영상 저장</button>
     <button class="btn ghost sm" id="saveVidBtn" disabled>4컷 영상 만드는 중…</button>
     <button class="btn ghost sm" id="reprintBtn">다시 인쇄</button>
     <button class="btn sm" id="homeBtn">처음으로</button>
@@ -706,9 +706,11 @@ async function goPrint() {
   }).catch(e => { console.error(e); $('saveSessBtn').textContent = '촬영 영상 실패'; });
   if ($('autoPrint').checked) { await sleep(1200); doPrint(); }
   setTimeout(() => $('printMsg').textContent = '사진·영상을 다운받아주세요', 6000);
+  $('saveAllBtn').disabled = true; $('saveAllBtn').textContent = '영상 만드는 중…';
   if (state.clips.length) {
     try { await makeVideo(); } catch (e) { console.error(e); $('saveVidBtn').textContent = '영상 생성 실패'; }
   }
+  $('saveAllBtn').disabled = false; $('saveAllBtn').textContent = state.files.vid ? '사진·영상 모두 저장' : '사진 저장';
   countdownTimer('t-print', 40, goHome);
 }
 function doPrint() {
@@ -728,6 +730,7 @@ function dataURLtoFile(url, name) {
   return new File([arr], name, { type: mime });
 }
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+if (isMobile) { $('autoPrint').checked = false; $('reprintBtn').style.display = 'none'; }
 async function saveFiles(list) {
   list = list.filter(Boolean); if (!list.length) return;
   countdownTimer('t-print', 90, goHome); // 저장하는 동안 처음 화면으로 넘어가지 않게
@@ -742,7 +745,7 @@ async function saveFiles(list) {
 $('saveBtn').onclick = () => saveFiles([state.files.photo]);
 $('saveVidBtn').onclick = () => saveFiles([state.files.vid]);
 $('saveSessBtn').onclick = () => saveFiles([state.files.sess]);
-$('saveAllBtn').onclick = () => saveFiles([state.files.photo, state.files.vid, state.files.sess]);
+$('saveAllBtn').onclick = () => saveFiles([state.files.photo, state.files.vid]);
 $('reprintBtn').onclick = doPrint;
 $('homeBtn').onclick = goHome;
 
