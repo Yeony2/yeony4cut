@@ -404,6 +404,7 @@
     <div class="paper-clip"><img id="paperImg" alt=""></div>
   </div>
   <div class="print-actions">
+    <button class="btn sm" id="saveAllBtn">사진·영상 모두 저장</button>
     <button class="btn ghost sm" id="saveBtn">사진 저장</button>
     <button class="btn ghost sm" id="saveSessBtn" disabled>촬영 영상 저장</button>
     <button class="btn ghost sm" id="saveVidBtn" disabled>4컷 영상 만드는 중…</button>
@@ -424,7 +425,7 @@
       <option value="direct">4컷만 찍고 바로 출력</option>
     </select></div>
   <div class="grp"><label for="countSel">컷당 카운트다운</label>
-    <select id="countSel"><option value="3">3초</option><option value="5">5초</option><option value="8" selected>8초</option><option value="10">10초</option></select></div>
+    <select id="countSel"><option value="3">3초</option><option value="5" selected>5초</option><option value="8">8초</option><option value="10">10초</option></select></div>
   <div class="grp"><label for="caption">프레임 하단 문구</label><input type="text" id="caption" value="여니네컷" maxlength="30"></div>
   <div class="grp"><label for="logoFile">로고 이미지 (선택, PNG 권장)</label><input type="file" id="logoFile" accept="image/*" style="font-size:12px;color:var(--muted)"></div>
   <div class="grp">
@@ -473,6 +474,7 @@ function show(id) {
   document.querySelectorAll('.timer').forEach(t => t.textContent = '');
 }
 function countdownTimer(el, sec, onEnd) {
+  if (timerId) clearInterval(timerId);
   let left = sec;
   const tick = () => { $(el).innerHTML = `<span class="tl">남은 시간 </span><b>${left}</b><span class="tl">초</span>`; if (left-- <= 0) { clearInterval(timerId); timerId = null; onEnd(); } };
   tick(); timerId = setInterval(tick, 1000);
@@ -689,6 +691,7 @@ $('decoDone').onclick = goPrint;
 async function goPrint() {
   show('s-print');
   state.finalURL = compose();
+  state.files = { photo: dataURLtoFile(state.finalURL, `yeony4cut_${stamp()}.png`) };
   $('printMsg').textContent = '사진이 나오고 있어요…';
   const img = $('paperImg'); img.classList.remove('out'); img.src = state.finalURL;
   await img.decode().catch(()=>{});
@@ -698,10 +701,11 @@ async function goPrint() {
   if (state.sessPromise) state.sessPromise.then(b => {
     state.sessURL = URL.createObjectURL(b);
     state.sessExt = b.type.includes('mp4') ? 'mp4' : 'webm';
+    state.files.sess = new File([b], `yeony4cut_making_${stamp()}.${state.sessExt}`, { type: b.type.split(';')[0] });
     $('saveSessBtn').disabled = false; $('saveSessBtn').textContent = `촬영 영상 저장 (${state.sessExt.toUpperCase()})`;
   }).catch(e => { console.error(e); $('saveSessBtn').textContent = '촬영 영상 실패'; });
   if ($('autoPrint').checked) { await sleep(1200); doPrint(); }
-  setTimeout(() => $('printMsg').textContent = '사진을 가져가세요. Merry Christmas & Happy New Year!', 6000);
+  setTimeout(() => $('printMsg').textContent = '사진·영상을 다운받아주세요', 6000);
   if (state.clips.length) {
     try { await makeVideo(); } catch (e) { console.error(e); $('saveVidBtn').textContent = '영상 생성 실패'; }
   }
@@ -715,9 +719,30 @@ function doPrint() {
 function stamp() { const d = new Date(), p = v => String(v).padStart(2,'0');
   return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
 function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
-$('saveBtn').onclick = () => download(state.finalURL, `yeony4cut_${stamp()}.png`);
-$('saveVidBtn').onclick = () => state.videoURL && download(state.videoURL, `yeony4cut_live_${stamp()}.${state.videoExt}`);
-$('saveSessBtn').onclick = () => state.sessURL && download(state.sessURL, `yeony4cut_making_${stamp()}.${state.sessExt}`);
+// 휴대폰: 공유창(사진첩 저장·카카오톡 등) / PC: 파일 다운로드
+state.files = {};
+function dataURLtoFile(url, name) {
+  const [h, b] = url.split(','); const mime = h.match(/:(.*?);/)[1];
+  const bin = atob(b); const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new File([arr], name, { type: mime });
+}
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+async function saveFiles(list) {
+  list = list.filter(Boolean); if (!list.length) return;
+  countdownTimer('t-print', 90, goHome); // 저장하는 동안 처음 화면으로 넘어가지 않게
+  if (isMobile && navigator.canShare && navigator.canShare({ files: list })) {
+    try { await navigator.share({ files: list }); return; }
+    catch (e) { if (e.name === 'AbortError') return; console.warn(e); }
+  }
+  list.forEach((f, i) => setTimeout(() => {
+    const u = URL.createObjectURL(f); download(u, f.name); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }, i * 400));
+}
+$('saveBtn').onclick = () => saveFiles([state.files.photo]);
+$('saveVidBtn').onclick = () => saveFiles([state.files.vid]);
+$('saveSessBtn').onclick = () => saveFiles([state.files.sess]);
+$('saveAllBtn').onclick = () => saveFiles([state.files.photo, state.files.vid, state.files.sess]);
 $('reprintBtn').onclick = doPrint;
 $('homeBtn').onclick = goHome;
 
@@ -726,7 +751,7 @@ function goHome() {
   if (state.videoURL) { URL.revokeObjectURL(state.videoURL); state.videoURL = null; }
   if (state.sessURL) { URL.revokeObjectURL(state.sessURL); state.sessURL = null; }
   state.sessPromise = null;
-  state.shots = []; state.clips = []; state.sel = [];
+  state.shots = []; state.clips = []; state.sel = []; state.files = {};
   resetDeco();
   show('s-attract');
 }
@@ -794,8 +819,10 @@ async function makeVideo() {
   ctx.drawImage(still, 0, 0, VW, VH); await sleep(800);
   out.stop(); await finished;
   vids.forEach(v => URL.revokeObjectURL(v.src));
-  state.videoURL = URL.createObjectURL(new Blob(chunks, { type: out.mimeType }));
+  const vblob = new Blob(chunks, { type: out.mimeType });
+  state.videoURL = URL.createObjectURL(vblob);
   state.videoExt = out.mimeType.includes('mp4') ? 'mp4' : 'webm';
+  state.files.vid = new File([vblob], `yeony4cut_live_${stamp()}.${state.videoExt}`, { type: out.mimeType.split(';')[0] });
   $('resultVid').src = state.videoURL;
   btn.disabled = false; btn.textContent = `4컷 영상 저장 (${state.videoExt.toUpperCase()})`;
 }
