@@ -6,9 +6,9 @@
 <title>여니네컷</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Jua&family=Dancing+Script:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f241c; --panel:#132c23; --line:rgba(233,220,190,.16); --text:#f6f0e4; --muted:#a8b5ab; --accent:#c8323c; --accent2:#e04a54; --gold:#d4af6a; --script:"Great Vibes",cursive; --serif:"Gowun Batang","Nanum Myeongjo",serif; }
+  :root { --bg:#0f241c; --panel:#132c23; --line:rgba(233,220,190,.16); --text:#f6f0e4; --muted:#a8b5ab; --accent:#c8323c; --accent2:#e04a54; --gold:#d4af6a; --script:"Dancing Script",cursive; --hand:"Jua","Noto Sans KR",sans-serif; --serif:"Gowun Batang","Nanum Myeongjo",serif; }
   * { box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   button, .screen { touch-action:manipulation; }
   .screen { height:100dvh; }
@@ -39,7 +39,7 @@
   /* 크리스마스 밤 풍경 배경 (모든 화면 뒤) */
   #scene { position:fixed; inset:0; width:100%; height:100%; display:block; }
   #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
-  #s-frame, #s-select, #s-print { background:rgba(6,14,30,.62); }
+  #s-frame, #s-select, #s-deco, #s-print { background:rgba(6,14,30,.62); }
   .sleigh { animation:fly 7s ease-in-out infinite; transform-origin:center; }
   @keyframes fly { 50% { transform:translate(-14px,-12px) rotate(-1.5deg); } }
   .twinkle { animation:tw 2.4s ease-in-out infinite; }
@@ -50,7 +50,7 @@
   .orn { position:relative; display:flex; align-items:center; gap:18px; color:var(--gold); margin:14px 0 22px; }
   .orn::before, .orn::after { content:""; width:120px; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); }
   .orn::after { transform:scaleX(-1); }
-  .logo { position:relative; font-family:var(--serif); font-size:132px; font-weight:700; letter-spacing:-2px; line-height:1; color:var(--text);
+  .logo { position:relative; font-family:var(--hand); font-size:156px; font-weight:400; letter-spacing:2px; line-height:1; color:var(--text);
     text-shadow:0 6px 40px rgba(0,0,0,.35); }
   .logo-sub { position:relative; font-size:16px; letter-spacing:6px; color:var(--muted); margin-top:4px; }
   .tap { position:relative; margin-top:64px; padding:16px 40px; border:1px solid rgba(212,175,106,.6); border-radius:999px;
@@ -104,7 +104,7 @@
   .strip-thumbs canvas { width:80px; border:2px solid #fff; border-radius:4px; }
 
   /* 4. 사진 고르기 */
-  #s-select { padding:40px 56px; gap:56px; align-items:center; justify-content:center; }
+  #s-select, #s-deco { padding:40px 56px; gap:56px; align-items:center; justify-content:center; }
   .pick-side { flex:1; max-width:900px; display:flex; flex-direction:column; gap:22px; }
   .grid8 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
   .grid8 .ph { position:relative; border-radius:10px; overflow:hidden; cursor:pointer; border:4px solid transparent; transition:transform .1s; }
@@ -144,22 +144,23 @@
 
   /* 휴대폰·세로 화면 */
   @media (max-width: 820px), (max-aspect-ratio: 1/1) {
-    .logo { font-size:19vw; white-space:nowrap; }
+    .logo { font-size:27vw; white-space:nowrap; }
     .logo-sub { font-size:11px; letter-spacing:3px; }
     .orn::before, .orn::after { width:70px; }
     .tap { font-size:17px; padding:13px 28px; margin-top:40px; }
-    #s-frame, #s-select { flex-direction:column; justify-content:flex-start; align-items:center; padding:60px 18px 28px; gap:18px; overflow-y:auto; }
+    #s-frame, #s-select, #s-deco { flex-direction:column; justify-content:flex-start; align-items:center; padding:60px 18px 28px; gap:18px; overflow-y:auto; }
     .preview-wrap { height:auto; width:min(64vw, 40vh); }
     .opts, .pick-side { width:100%; max-width:560px; flex:none; gap:18px; }
     .title { font-size:21px; }
     .btn { white-space:nowrap; }
     #s-select .preview-wrap { width:min(48vw, 32vh); }
+    #s-deco .preview-wrap { width:min(58vw, 42vh); }
     .sub { font-size:14px; }
     .opt-lbl { font-size:14px; margin-bottom:8px; }
     .cards { gap:8px; }
     .cards button { font-size:14px; padding:12px 4px; }
-    .swatches { gap:8px; }
-    .swatches button { width:38px; height:38px; }
+    .swatches { gap:7px; flex-wrap:nowrap; }
+    .swatches button { width:34px; height:34px; flex:none; }
     .chips { gap:8px; }
     .chips button { padding:9px 14px; font-size:14px; }
     .btn { padding:16px 22px; font-size:17px; }
@@ -181,8 +182,8 @@
     .paper-clip { height:52vh; }
     .print-msg { font-size:22px; text-align:center; padding:0 16px; }
     .drawer { width:88vw; }
-    #moonset { transform:translate(-360px, 40px); }
-    #s-frame .row, #s-select .row { position:sticky; bottom:-28px; margin:0 -18px -28px; padding:14px 18px 22px; background:linear-gradient(rgba(6,14,30,0), rgba(6,14,30,.96) 35%); }
+    #moonset { transform:translate(-34px, -17px) scale(.72); }
+    #s-frame .row, #s-select .row, #s-deco .row { position:sticky; bottom:-28px; margin:0 -18px -28px; padding:14px 18px 22px; background:linear-gradient(rgba(6,14,30,0), rgba(6,14,30,.96) 35%); }
   }
 
   #printArea { display:none; }
@@ -310,28 +311,14 @@
   <div class="preview-wrap"><canvas id="framePrev" width="400" height="600"></canvas></div>
   <div class="opts">
     <div>
-      <p class="title">프레임을 골라주세요</p>
-      <p class="sub">미리보기에 지금 모습이 그대로 보여요</p>
+      <p class="title">레이아웃을 골라주세요</p>
+      <p class="sub">프레임 색과 필터는 촬영 후에 고를 수 있어요</p>
     </div>
     <div>
-      <div class="opt-lbl">레이아웃</div>
       <div class="cards" id="layoutCards">
         <button data-v="strip" class="on"><span class="ico" style="grid-template-rows:repeat(4,10px)"><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i><i style="width:22px;height:10px"></i></span>4컷 스트립</button>
         <button data-v="grid"><span class="ico" style="grid-template-columns:repeat(2,18px)"><i style="height:20px"></i><i style="height:20px"></i><i style="height:20px"></i><i style="height:20px"></i></span>2×2 4컷</button>
         <button data-v="single"><span class="ico"><i style="width:34px;height:42px"></i></span>1컷</button>
-      </div>
-    </div>
-    <div>
-      <div class="opt-lbl">프레임 색</div>
-      <div class="swatches" id="swatches"></div>
-    </div>
-    <div>
-      <div class="opt-lbl">필터</div>
-      <div class="chips" id="filterChips">
-        <button data-v="none" class="on">원본</button>
-        <button data-v="bright">화사하게</button>
-        <button data-v="warm">따뜻하게</button>
-        <button data-v="bw">흑백</button>
       </div>
     </div>
     <div class="row">
@@ -372,7 +359,36 @@
     <div class="grid8" id="grid8"></div>
     <div class="row">
       <button class="btn ghost sm" id="selReset">다시 고르기</button>
-      <button class="btn" id="selDone" style="flex:1" disabled>이 사진으로 출력하기</button>
+      <button class="btn" id="selDone" style="flex:1" disabled>다음 · 꾸미기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4-2. 꾸미기 (프레임 색·필터) -->
+<section class="screen" id="s-deco">
+  <div class="timer" id="t-deco"></div>
+  <div class="preview-wrap"><canvas id="decoPrev" width="400" height="600"></canvas></div>
+  <div class="opts">
+    <div>
+      <p class="title">프레임 색과 필터를 골라주세요</p>
+      <p class="sub">고르는 대로 미리보기에 바로 보여요</p>
+    </div>
+    <div>
+      <div class="opt-lbl">프레임 색</div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div>
+      <div class="opt-lbl">필터</div>
+      <div class="chips" id="filterChips">
+        <button data-v="none" class="on">원본</button>
+        <button data-v="bright">화사하게</button>
+        <button data-v="warm">따뜻하게</button>
+        <button data-v="bw">흑백</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost sm" id="decoBack">사진 다시 고르기</button>
+      <button class="btn" id="decoDone" style="flex:1">출력하기</button>
     </div>
   </div>
 </section>
@@ -441,6 +457,7 @@ const FILTERS = {
   bright:'brightness(1.12) contrast(1.05) saturate(1.1)'
 };
 const POSES = ['메리 크리스마스! 활짝','브이 포즈','손하트','머리 위로 루돌프 뿔','선물 받은 표정','윙크','서로 마주보기','해피 뉴 이어! 자유 포즈'];
+let TITLE_FONT = '"Jua","Noto Sans KR",sans-serif', TITLE_SCALE = 0.95;
 const W = 1200, H = 1800; // 4x6인치 @300dpi
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const need = () => state.layout === 'single' ? 1 : 4;
@@ -522,9 +539,15 @@ function pickOne(containerId, key, after) {
   });
 }
 pickOne('layoutCards', 'layout');
-pickOne('filterChips', 'filter');
+pickOne('filterChips', 'filter', refreshDeco);
 $('swatches').innerHTML = COLORS.map(c => `<button style="background:${c}" data-v="${c}" class="${c==='#8e1b26'?'on':''}"></button>`).join('');
-pickOne('swatches', 'color');
+pickOne('swatches', 'color', refreshDeco);
+// 새 촬영마다 프레임 색·필터를 기본값으로
+function resetDeco() {
+  state.color = '#8e1b26'; state.filter = 'none';
+  $('swatches').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.color));
+  $('filterChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.filter));
+}
 
 let prevLoop = null;
 function goFrame() {
@@ -547,7 +570,7 @@ function grabFrame() {
   const c = document.createElement('canvas');
   c.width = video.videoWidth; c.height = video.videoHeight;
   const x = c.getContext('2d');
-  x.filter = FILTERS[state.filter];
+  // 필터는 촬영 후 꾸미기에서 고르므로 원본으로 저장
   if ($('mirror').checked) { x.translate(c.width, 0); x.scale(-1, 1); }
   x.drawImage(video, 0, 0);
   return c;
@@ -558,7 +581,7 @@ async function runSession() {
   if (state.busy) return;
   state.busy = true; state.shots = []; state.clips = []; state.sel = [];
   show('s-shoot');
-  video.style.filter = FILTERS[state.filter];
+  resetDeco();
   const n = total(), cd = Number($('countSel').value);
   const rec = 'MediaRecorder' in window;
   const sess = rec ? startSessionRec() : null; // 처음부터 끝까지 전체 녹화
@@ -600,7 +623,7 @@ async function runSession() {
   }
   if (sess) state.sessPromise = sleep(800).then(sess.stop);
   state.busy = false;
-  if (n > need()) goSelect(); else { state.sel = [...Array(need()).keys()]; goPrint(); }
+  if (n > need()) goSelect(); else { state.sel = [...Array(need()).keys()]; goDeco(); }
 }
 
 /* ---------- 4. 사진 고르기 ---------- */
@@ -626,7 +649,7 @@ function goSelect() {
   countdownTimer('t-select', Number($('idleSec').value) || 60, () => {
     // 시간 초과: 남은 칸은 앞에서부터 자동 채움
     for (let i = 0; state.sel.length < k && i < state.shots.length; i++) if (!state.sel.includes(i)) state.sel.push(i);
-    goPrint();
+    goDeco();
   });
 }
 function refreshSelect() {
@@ -641,7 +664,24 @@ function refreshSelect() {
   ctx.restore();
 }
 $('selReset').onclick = () => { state.sel = []; refreshSelect(); };
-$('selDone').onclick = goPrint;
+$('selDone').onclick = goDeco;
+
+/* ---------- 4-2. 꾸미기 ---------- */
+function goDeco() {
+  show('s-deco');
+  $('decoBack').style.display = state.shots.length > need() ? '' : 'none';
+  refreshDeco();
+  countdownTimer('t-deco', Number($('idleSec').value) || 60, goPrint);
+}
+function refreshDeco() {
+  if (!$('s-deco').classList.contains('active')) return;
+  const ctx = $('decoPrev').getContext('2d'), sc = 400 / W;
+  ctx.save(); ctx.scale(sc, sc);
+  renderLayout(ctx, state.sel.map(i => state.shots[i]), false);
+  ctx.restore();
+}
+$('decoBack').onclick = goSelect;
+$('decoDone').onclick = goPrint;
 
 /* ---------- 5. 인쇄 ---------- */
 async function goPrint() {
@@ -685,7 +725,7 @@ function goHome() {
   if (state.sessURL) { URL.revokeObjectURL(state.sessURL); state.sessURL = null; }
   state.sessPromise = null;
   state.shots = []; state.clips = []; state.sel = [];
-  video.style.filter = '';
+  resetDeco();
   show('s-attract');
 }
 
@@ -698,7 +738,7 @@ function startSessionRec() {
   let on = true;
   const draw = () => {
     if (!on) return;
-    x.save(); x.filter = FILTERS[state.filter];
+    x.save(); x.filter = 'none'; // 촬영 영상은 원본으로 녹화
     if ($('mirror').checked) { x.translate(c.width, 0); x.scale(-1, 1); }
     x.drawImage(video, 0, 0, c.width, c.height); x.restore();
     requestAnimationFrame(draw);
@@ -759,7 +799,7 @@ async function makeVideo() {
 }
 
 /* ---------- 합성 ---------- */
-// live=true: 원본 영상 소스 → 필터·거울 반전 적용 (사진은 촬영 시 이미 적용됨)
+// live=true: 카메라 영상 소스 → 거울 반전 적용 (사진은 촬영 시 이미 반전됨)
 function drawCover(ctx, src, x, y, w, h, live) {
   const iw = src && (src.videoWidth || src.width), ih = src && (src.videoHeight || src.height);
   if (!iw || !ih) {
@@ -770,10 +810,9 @@ function drawCover(ctx, src, x, y, w, h, live) {
   if (sr > dr) { sh = ih; sw = sh*dr; sx = (iw-sw)/2; sy = 0; }
   else { sw = iw; sh = sw/dr; sx = 0; sy = (ih-sh)/2; }
   ctx.save();
-  if (live) {
-    ctx.filter = FILTERS[state.filter];
-    if ($('mirror').checked) { ctx.translate(x*2 + w, 0); ctx.scale(-1, 1); }
-  }
+  // 필터는 사진·영상 모두 합성할 때 적용 (꾸미기에서 고른 값)
+  ctx.filter = FILTERS[state.filter];
+  if (live && $('mirror').checked) { ctx.translate(x*2 + w, 0); ctx.scale(-1, 1); }
   ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h);
   ctx.restore();
 }
@@ -798,11 +837,11 @@ function drawFooter(ctx, x, y, w, h) {
   if (!state.logo) drawHolly(ctx, x + w/2, cy - fs*1.2, fs*0.5, col);
   ctx.fillStyle = tc;
   if (cap) {
-    ctx.font = `700 ${Math.round(fs*0.85)}px "Gowun Batang","Nanum Myeongjo",serif`;
+    ctx.font = `${Math.round(fs*TITLE_SCALE)}px ${TITLE_FONT}`;
     ctx.fillText(cap, x + w/2, cy - fs*0.3, w*0.9);
   }
   ctx.fillStyle = gold;
-  ctx.font = `${Math.round(fs*0.62)}px "Great Vibes",cursive`;
+  ctx.font = `600 ${Math.round(fs*0.46)}px "Dancing Script",cursive`;
   ctx.fillText('Merry Christmas & Happy New Year', x + w/2, cy + fs*0.48, w*0.92);
   if (showDate) {
     ctx.fillStyle = tc;
@@ -877,7 +916,8 @@ document.addEventListener('keydown', e => {
   const cur = document.querySelector('.screen.active').id;
   if (cur === 's-attract') $('s-attract').click();
   else if (cur === 's-frame') $('goShoot').click();
-  else if (cur === 's-select' && !$('selDone').disabled) goPrint();
+  else if (cur === 's-select' && !$('selDone').disabled) goDeco();
+  else if (cur === 's-deco') goPrint();
   else if (cur === 's-print') goHome();
 });
 
@@ -912,7 +952,7 @@ document.addEventListener('keydown', e => {
   tick();
 }
 // 프레임 글꼴이 로드된 뒤 합성되도록 미리 불러오기
-document.fonts && Promise.all([document.fonts.load('700 40px "Gowun Batang"'), document.fonts.load('40px "Great Vibes"')]).catch(()=>{});
+document.fonts && Promise.all([document.fonts.load('700 40px "Gowun Batang"', '여니네컷'), document.fonts.load('40px "Jua"', '여니네컷'), document.fonts.load('600 40px "Dancing Script"')]).catch(()=>{});
 
 startCamera();
 </script>
