@@ -441,6 +441,7 @@
   <div class="grp"><label for="idleSec">고르기 화면 제한시간 (초)</label><input type="number" id="idleSec" value="60" min="15" max="300"></div>
   <div class="grp">
     <button class="btn ghost sm" id="fsBtn" style="width:100%">⛶ 전체화면</button>
+    <div id="verInfo" style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center"></div>
     <p class="hint">Esc = 패널 닫기 · 스페이스 = 다음 단계<br>
     인쇄: 용지 4×6인치(10×15cm), 여백 없음, 배율 100%<br>
     인쇄 창 없이 바로 출력: Chrome을 --kiosk-printing 옵션으로 실행</p>
@@ -464,6 +465,9 @@ const FILTERS = {
 };
 // 아이폰 Safari는 캔버스 filter를 무시함 → 픽셀 직접 보정으로 대체
 const CANVAS_FILTER_OK = (() => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 4; const c = cv.getContext('2d', { willReadFrequently:true }); c.filter = 'grayscale(1)'; c.fillStyle = '#ff0000'; c.fillRect(0, 0, 4, 4); const p = c.getImageData(1, 1, 1, 1).data; return Math.abs(p[0] - p[1]) < 10; } catch (e) { return false; } })(); // 실제로 그려서 확인
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+const USE_PIXEL_FILTER = IS_IOS || !CANVAS_FILTER_OK; // 아이폰·아이패드는 항상 직접 보정
+const APP_VER = '2026-12-15 v12';
 function pixelFilter(ctx, x, y, w, h, kind) {
   const m = ctx.getTransform();
   const px = Math.round(m.a * x + m.e), py = Math.round(m.d * y + m.f);
@@ -767,6 +771,7 @@ function dataURLtoFile(url, name) {
 }
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 if (isMobile) { $('autoPrint').checked = false; $('reprintBtn').style.display = 'none'; $('decoDone').textContent = '완성하기'; }
+$('verInfo').textContent = `버전 ${APP_VER} · 필터 ${USE_PIXEL_FILTER ? '직접 보정' : '기본'}`;
 async function saveFiles(list) {
   list = list.filter(Boolean); if (!list.length) return;
   countdownTimer('t-print', 90, goHome); // 저장하는 동안 처음 화면으로 넘어가지 않게
@@ -879,11 +884,11 @@ function drawCover(ctx, src, x, y, w, h, live) {
   else { sw = iw; sh = sw/dr; sx = 0; sy = (ih-sh)/2; }
   ctx.save();
   // 필터는 사진·영상 모두 합성할 때 적용 (꾸미기에서 고른 값)
-  ctx.filter = FILTERS[state.filter];
+  ctx.filter = USE_PIXEL_FILTER ? 'none' : FILTERS[state.filter];
   if (live && $('mirror').checked) { ctx.translate(x*2 + w, 0); ctx.scale(-1, 1); }
   ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h);
   ctx.restore();
-  if (!CANVAS_FILTER_OK && state.filter !== 'none') pixelFilter(ctx, x, y, w, h, state.filter);
+  if (USE_PIXEL_FILTER && state.filter !== 'none') pixelFilter(ctx, x, y, w, h, state.filter);
 }
 function textColorFor(hex) {
   const n = parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
