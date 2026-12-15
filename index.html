@@ -303,7 +303,7 @@
     <g fill="#fff" opacity=".35"><circle cx="110" cy="168" r="7"/><circle cx="224" cy="93" r="5"/><circle cx="332" cy="126" r="6"/><circle cx="431" cy="80" r="7"/></g>
   </svg>
 
-  <div class="year">Merry Christmas &amp; Happy New Year</div>
+  <div class="year">Merry Christmas &amp;<br>Happy New Year</div>
   <div class="orn">✦</div>
   <div class="logo">여니네컷</div>
   <div class="logo-sub">HOLIDAY PHOTO BOOTH · 2026 — 2027</div>
@@ -463,7 +463,7 @@ const FILTERS = {
   bright:'brightness(1.12) contrast(1.05) saturate(1.1)'
 };
 // 아이폰 Safari는 캔버스 filter를 무시함 → 픽셀 직접 보정으로 대체
-const CANVAS_FILTER_OK = (() => { const c = document.createElement('canvas').getContext('2d'); c.filter = 'grayscale(1)'; return c.filter === 'grayscale(1)'; })();
+const CANVAS_FILTER_OK = (() => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 4; const c = cv.getContext('2d', { willReadFrequently:true }); c.filter = 'grayscale(1)'; c.fillStyle = '#ff0000'; c.fillRect(0, 0, 4, 4); const p = c.getImageData(1, 1, 1, 1).data; return Math.abs(p[0] - p[1]) < 10; } catch (e) { return false; } })(); // 실제로 그려서 확인
 function pixelFilter(ctx, x, y, w, h, kind) {
   const m = ctx.getTransform();
   const px = Math.round(m.a * x + m.e), py = Math.round(m.d * y + m.f);
@@ -903,19 +903,20 @@ function drawFooter(ctx, x, y, w, h) {
   const fs = Math.round(Math.min(w/11, h/3.2));
   const col = state.color.toLowerCase();
   const gold = col === '#c9a45c' ? tc : '#d4af6a';
-  if (!state.logo) drawHolly(ctx, x + w/2, cy - fs*1.2, fs*0.5, col);
+  if (!state.logo) drawHolly(ctx, x + w/2, cy - fs*1.35, fs*0.5, col);
   ctx.fillStyle = tc;
   if (cap) {
     ctx.font = `${Math.round(fs*TITLE_SCALE)}px ${TITLE_FONT}`;
-    ctx.fillText(cap, x + w/2, cy - fs*0.3, w*0.9);
+    ctx.fillText(cap, x + w/2, cy - fs*0.45, w*0.9);
   }
   ctx.fillStyle = gold;
-  ctx.font = `600 ${Math.round(fs*0.46)}px "Dancing Script",cursive`;
-  ctx.fillText('Merry Christmas & Happy New Year', x + w/2, cy + fs*0.48, w*0.92);
+  ctx.font = `600 ${Math.round(fs*0.42)}px "Dancing Script",cursive`;
+  ctx.fillText('Merry Christmas &', x + w/2, cy + fs*0.25, w*0.92);
+  ctx.fillText('Happy New Year', x + w/2, cy + fs*0.69, w*0.92);
   if (showDate) {
     ctx.fillStyle = tc;
     ctx.font = `500 ${Math.round(fs*0.32)}px "Noto Sans KR","Malgun Gothic",sans-serif`;
-    ctx.globalAlpha = .7; ctx.fillText(dateStr(), x + w/2, cy + fs*1.1); ctx.globalAlpha = 1;
+    ctx.globalAlpha = .7; ctx.fillText(dateStr(), x + w/2, cy + fs*1.2); ctx.globalAlpha = 1;
   }
 }
 // 호랑가시 장식: 잎 2장 + 열매 3개
